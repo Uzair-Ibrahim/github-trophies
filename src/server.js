@@ -4,91 +4,141 @@ import axios from 'axios';
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Trophy Definitions with World Cup Style Ranks
+// Color Themes
+const THEMES = {
+  default: {
+    title: '#4c71f2',
+    rank: '#4c71f2',
+    background: '#ffffff',
+    border: '#e1e4e8',
+    text: '#586069'
+  },
+  dark: {
+    title: '#58a6ff',
+    rank: '#58a6ff',
+    background: '#0d1117',
+    border: '#30363d',
+    text: '#8b949e'
+  },
+  radical: {
+    title: '#fe428e',
+    rank: '#f8d847',
+    background: '#141321',
+    border: '#a9fef7',
+    text: '#a9fef7'
+  },
+  ocean: {
+    title: '#64ffda',
+    rank: '#64ffda',
+    background: '#0a192f',
+    border: '#64ffda',
+    text: '#8892b0'
+  }
+};
+
+// Trophy Definitions
 const TROPHIES = [
   {
-    id: 'stars',
-    category: 'Stars',
-    icon: '⭐',
-    color: '#FFD700',
-    ranks: [
-      { name: 'Star Beginner', min: 1, max: 9, level: 'Bronze', color: '#CD7F32' },
-      { name: 'Star Collector', min: 10, max: 49, level: 'Silver', color: '#C0C0C0' },
-      { name: 'Star Hunter', min: 50, max: 199, level: 'Gold', color: '#FFD700' },
-      { name: 'Super Stargazer', min: 200, max: 999, level: 'Platinum', color: '#E5E4E2' },
-      { name: 'Star Legend', min: 1000, max: Infinity, level: 'Diamond', color: '#B9F2FF' }
-    ],
-    getValue: (stats) => stats.totalStars
-  },
-  {
     id: 'commits',
-    category: 'Commits',
-    icon: '💻',
-    color: '#00D9FF',
+    title: 'Commits',
+    icon: '🔥',
+    getValue: (stats) => stats.totalCommits,
     ranks: [
-      { name: 'Code Newbie', min: 1, max: 99, level: 'Bronze', color: '#CD7F32' },
-      { name: 'Code Writer', min: 100, max: 499, level: 'Silver', color: '#C0C0C0' },
-      { name: 'Code Master', min: 500, max: 999, level: 'Gold', color: '#FFD700' },
-      { name: 'Master Dev', min: 1000, max: 4999, level: 'Platinum', color: '#E5E4E2' },
-      { name: 'Code Titan', min: 5000, max: Infinity, level: 'Diamond', color: '#B9F2FF' }
-    ],
-    getValue: (stats) => stats.totalCommits
+      { name: 'Unknown', min: 0, max: 0 },
+      { name: 'C', min: 1, max: 99 },
+      { name: 'B', min: 100, max: 499 },
+      { name: 'A', min: 500, max: 999 },
+      { name: 'AA', min: 1000, max: 4999 },
+      { name: 'AAA', min: 5000, max: 9999 },
+      { name: 'S', min: 10000, max: 19999 },
+      { name: 'SS', min: 20000, max: 49999 },
+      { name: 'SSS', min: 50000, max: Infinity }
+    ]
   },
   {
-    id: 'prs',
-    category: 'Pull Requests',
-    icon: '🔀',
-    color: '#A371F7',
+    id: 'stars',
+    title: 'Stars',
+    icon: '⭐',
+    getValue: (stats) => stats.totalStars,
     ranks: [
-      { name: 'PR Starter', min: 1, max: 9, level: 'Bronze', color: '#CD7F32' },
-      { name: 'PR Contributor', min: 10, max: 49, level: 'Silver', color: '#C0C0C0' },
-      { name: 'PR Expert', min: 50, max: 199, level: 'Gold', color: '#FFD700' },
-      { name: 'Hyper Puller', min: 200, max: 999, level: 'Platinum', color: '#E5E4E2' },
-      { name: 'PR Master', min: 1000, max: Infinity, level: 'Diamond', color: '#B9F2FF' }
-    ],
-    getValue: (stats) => stats.totalPRs
-  },
-  {
-    id: 'issues',
-    category: 'Issues',
-    icon: '🎯',
-    color: '#22C55E',
-    ranks: [
-      { name: 'Issue Reporter', min: 1, max: 19, level: 'Bronze', color: '#CD7F32' },
-      { name: 'Issue Finder', min: 20, max: 49, level: 'Silver', color: '#C0C0C0' },
-      { name: 'Issue Expert', min: 50, max: 199, level: 'Gold', color: '#FFD700' },
-      { name: 'Hyper Issuer', min: 200, max: 999, level: 'Platinum', color: '#E5E4E2' },
-      { name: 'Issue Legend', min: 1000, max: Infinity, level: 'Diamond', color: '#B9F2FF' }
-    ],
-    getValue: (stats) => stats.totalIssues
-  },
-  {
-    id: 'repos',
-    category: 'Repositories',
-    icon: '📦',
-    color: '#F97316',
-    ranks: [
-      { name: 'Repo Starter', min: 1, max: 9, level: 'Bronze', color: '#CD7F32' },
-      { name: 'Repo Builder', min: 10, max: 29, level: 'Silver', color: '#C0C0C0' },
-      { name: 'Repo Master', min: 30, max: 99, level: 'Gold', color: '#FFD700' },
-      { name: 'Super Repo Creator', min: 100, max: 499, level: 'Platinum', color: '#E5E4E2' },
-      { name: 'Repo Titan', min: 500, max: Infinity, level: 'Diamond', color: '#B9F2FF' }
-    ],
-    getValue: (stats) => stats.publicRepos
+      { name: 'Unknown', min: 0, max: 0 },
+      { name: 'C', min: 1, max: 9 },
+      { name: 'B', min: 10, max: 49 },
+      { name: 'A', min: 50, max: 199 },
+      { name: 'AA', min: 200, max: 499 },
+      { name: 'AAA', min: 500, max: 999 },
+      { name: 'S', min: 1000, max: 4999 },
+      { name: 'SS', min: 5000, max: 9999 },
+      { name: 'SSS', min: 10000, max: Infinity }
+    ]
   },
   {
     id: 'followers',
-    category: 'Followers',
+    title: 'Followers',
     icon: '👥',
-    color: '#EC4899',
+    getValue: (stats) => stats.followers,
     ranks: [
-      { name: 'Solo Dev', min: 1, max: 9, level: 'Bronze', color: '#CD7F32' },
-      { name: 'Team Player', min: 10, max: 49, level: 'Silver', color: '#C0C0C0' },
-      { name: 'Community Leader', min: 50, max: 199, level: 'Gold', color: '#FFD700' },
-      { name: 'Ultra Celebrity', min: 200, max: 999, level: 'Platinum', color: '#E5E4E2' },
-      { name: 'GitHub Star', min: 1000, max: Infinity, level: 'Diamond', color: '#B9F2FF' }
-    ],
-    getValue: (stats) => stats.followers
+      { name: 'Unknown', min: 0, max: 0 },
+      { name: 'C', min: 1, max: 9 },
+      { name: 'B', min: 10, max: 49 },
+      { name: 'A', min: 50, max: 99 },
+      { name: 'AA', min: 100, max: 199 },
+      { name: 'AAA', min: 200, max: 499 },
+      { name: 'S', min: 500, max: 999 },
+      { name: 'SS', min: 1000, max: 4999 },
+      { name: 'SSS', min: 5000, max: Infinity }
+    ]
+  },
+  {
+    id: 'repositories',
+    title: 'Repositories',
+    icon: '📦',
+    getValue: (stats) => stats.publicRepos,
+    ranks: [
+      { name: 'Unknown', min: 0, max: 0 },
+      { name: 'C', min: 1, max: 9 },
+      { name: 'B', min: 10, max: 19 },
+      { name: 'A', min: 20, max: 29 },
+      { name: 'AA', min: 30, max: 49 },
+      { name: 'AAA', min: 50, max: 99 },
+      { name: 'S', min: 100, max: 199 },
+      { name: 'SS', min: 200, max: 499 },
+      { name: 'SSS', min: 500, max: Infinity }
+    ]
+  },
+  {
+    id: 'prs',
+    title: 'Pull Requests',
+    icon: '🔀',
+    getValue: (stats) => stats.totalPRs,
+    ranks: [
+      { name: 'Unknown', min: 0, max: 0 },
+      { name: 'C', min: 1, max: 9 },
+      { name: 'B', min: 10, max: 49 },
+      { name: 'A', min: 50, max: 99 },
+      { name: 'AA', min: 100, max: 199 },
+      { name: 'AAA', min: 200, max: 499 },
+      { name: 'S', min: 500, max: 999 },
+      { name: 'SS', min: 1000, max: 4999 },
+      { name: 'SSS', min: 5000, max: Infinity }
+    ]
+  },
+  {
+    id: 'issues',
+    title: 'Issues',
+    icon: '🎯',
+    getValue: (stats) => stats.totalIssues,
+    ranks: [
+      { name: 'Unknown', min: 0, max: 0 },
+      { name: 'C', min: 1, max: 9 },
+      { name: 'B', min: 10, max: 49 },
+      { name: 'A', min: 50, max: 99 },
+      { name: 'AA', min: 100, max: 199 },
+      { name: 'AAA', min: 200, max: 499 },
+      { name: 'S', min: 500, max: 999 },
+      { name: 'SS', min: 1000, max: 4999 },
+      { name: 'SSS', min: 5000, max: Infinity }
+    ]
   }
 ];
 
@@ -125,144 +175,104 @@ function getRankForValue(trophy, value) {
   return trophy.ranks[0];
 }
 
-function generateWorldCupTrophy(trophy, stats) {
+function generateTrophyCard(trophy, stats, theme) {
   const value = trophy.getValue(stats);
   const rank = getRankForValue(trophy, value);
+  const isUnknown = rank.name === 'Unknown';
   
   return `
-    <svg width="200" height="280" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <!-- Trophy Gradient -->
-        <linearGradient id="trophy-grad-${trophy.id}" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" style="stop-color:${rank.color};stop-opacity:1" />
-          <stop offset="50%" style="stop-color:#ffffff;stop-opacity:0.8" />
-          <stop offset="100%" style="stop-color:${rank.color};stop-opacity:1" />
-        </linearGradient>
-        
-        <!-- Base Gradient -->
-        <linearGradient id="base-grad-${trophy.id}" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" style="stop-color:${rank.color};stop-opacity:0.8" />
-          <stop offset="100%" style="stop-color:#000000;stop-opacity:0.3" />
-        </linearGradient>
-        
-        <!-- Shine Effect -->
-        <radialGradient id="shine-${trophy.id}" cx="30%" cy="30%">
-          <stop offset="0%" style="stop-color:#ffffff;stop-opacity:0.8" />
-          <stop offset="100%" style="stop-color:#ffffff;stop-opacity:0" />
-        </radialGradient>
-      </defs>
-      
+    <svg width="300" height="170" xmlns="http://www.w3.org/2000/svg">
       <!-- Background -->
-      <rect width="200" height="280" fill="#0a0a0a" rx="12"/>
+      <rect width="300" height="170" fill="${theme.background}" rx="4.5"/>
       
-      <!-- Trophy Base (Bottom) -->
-      <rect x="60" y="200" width="80" height="15" 
-            fill="url(#base-grad-${trophy.id})" rx="3"/>
-      <rect x="70" y="215" width="60" height="10" 
-            fill="url(#base-grad-${trophy.id})" rx="2"/>
+      <!-- Border -->
+      <rect x="0.5" y="0.5" width="299" height="169" 
+            fill="none" stroke="${theme.border}" 
+            stroke-width="1" rx="4.5"/>
       
-      <!-- Trophy Stem -->
-      <rect x="85" y="165" width="30" height="35" 
-            fill="url(#trophy-grad-${trophy.id})" rx="2"/>
+      <!-- Trophy Icon Circle Background -->
+      <circle cx="150" cy="50" r="35" fill="${theme.title}" opacity="0.1"/>
       
-      <!-- Trophy Bowl Bottom -->
-      <ellipse cx="100" cy="165" rx="35" ry="12" 
-               fill="url(#trophy-grad-${trophy.id})"/>
-      
-      <!-- Trophy Bowl -->
-      <path d="M 65 165 Q 65 135 70 125 L 130 125 Q 135 135 135 165 Z" 
-            fill="url(#trophy-grad-${trophy.id})" 
-            stroke="${rank.color}" stroke-width="2"/>
-      
-      <!-- Trophy Handles Left -->
-      <path d="M 70 140 Q 50 140 50 155 Q 50 165 55 165 Q 58 165 60 160 Q 62 150 65 145" 
-            fill="url(#trophy-grad-${trophy.id})" 
-            stroke="${rank.color}" stroke-width="1.5"/>
-      
-      <!-- Trophy Handles Right -->
-      <path d="M 130 140 Q 150 140 150 155 Q 150 165 145 165 Q 142 165 140 160 Q 138 150 135 145" 
-            fill="url(#trophy-grad-${trophy.id})" 
-            stroke="${rank.color}" stroke-width="1.5"/>
-      
-      <!-- Shine Effect on Trophy -->
-      <ellipse cx="85" cy="140" rx="15" ry="25" 
-               fill="url(#shine-${trophy.id})" opacity="0.4"/>
-      
-      <!-- Icon in Trophy -->
-      <text x="100" y="153" font-size="32" text-anchor="middle" 
-            fill="#000000" opacity="0.6">
-        ${trophy.icon}
+      <!-- Trophy Icon -->
+      <text x="150" y="63" font-size="36" text-anchor="middle">
+        ${isUnknown ? '🏆' : trophy.icon}
       </text>
       
-      <!-- Stars Above Trophy (if high rank) -->
-      ${rank.level === 'Diamond' || rank.level === 'Platinum' ? `
-        <text x="80" y="115" font-size="18">⭐</text>
-        <text x="100" y="108" font-size="20">⭐</text>
-        <text x="120" y="115" font-size="18">⭐</text>
-      ` : ''}
-      
-      <!-- Trophy Level Badge -->
-      <rect x="60" y="235" width="80" height="25" 
-            fill="${rank.color}" rx="5" opacity="0.9"/>
-      <text x="100" y="253" font-size="12" font-weight="bold" 
-            text-anchor="middle" fill="#000000" font-family="Arial">
-        ${rank.level.toUpperCase()}
+      <!-- Title -->
+      <text x="150" y="95" font-size="18" font-weight="600" 
+            text-anchor="middle" fill="${theme.title}" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto">
+        ${trophy.title}
       </text>
       
-      <!-- Category Name -->
-      <text x="100" y="35" font-size="16" font-weight="bold" 
-            text-anchor="middle" fill="#ffffff" font-family="Arial">
-        ${trophy.category}
+      <!-- Rank Background -->
+      <rect x="115" y="105" width="70" height="30" 
+            fill="${theme.rank}" opacity="0.1" rx="4"/>
+      
+      <!-- Rank Text -->
+      <text x="150" y="128" font-size="24" font-weight="700" 
+            text-anchor="middle" fill="${theme.rank}" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto">
+        ${isUnknown ? '?' : rank.name}
       </text>
       
-      <!-- Achievement Name -->
-      <text x="100" y="60" font-size="11" 
-            text-anchor="middle" fill="${trophy.color}" font-family="Arial">
-        ${rank.name}
-      </text>
-      
-      <!-- Value Display -->
-      <rect x="70" y="70" width="60" height="30" 
-            fill="#1a1a1a" rx="8" stroke="${rank.color}" stroke-width="2"/>
-      <text x="100" y="92" font-size="20" font-weight="bold" 
-            text-anchor="middle" fill="${rank.color}" font-family="Arial">
-        ${value}
+      <!-- Value -->
+      <text x="150" y="155" font-size="14" font-weight="500" 
+            text-anchor="middle" fill="${theme.text}" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto">
+        ${isUnknown ? '0' : value.toLocaleString()}
       </text>
     </svg>
   `;
 }
 
-function generateFullTrophyDisplay(stats, columns) {
+function generateFullDisplay(stats, themeName, columns, noFrame, noBg) {
+  const theme = THEMES[themeName] || THEMES.default;
   const trophySVGs = [];
   
   TROPHIES.forEach((trophy, index) => {
     const row = Math.floor(index / columns);
     const col = index % columns;
-    const x = col * 210 + 5;
-    const y = row * 290 + 5;
+    const x = col * 310;
+    const y = row * 180;
+    
+    let svg = generateTrophyCard(trophy, stats, theme);
+    
+    // Remove frame if requested
+    if (noFrame) {
+      svg = svg.replace(/<rect x="0\.5"[^>]*><\/rect>/, '');
+    }
+    
+    // Make background transparent if requested
+    if (noBg) {
+      svg = svg.replace(/fill="#[0-9a-f]{6}"/, 'fill="transparent"');
+    }
     
     trophySVGs.push(`
       <g transform="translate(${x}, ${y})">
-        ${generateWorldCupTrophy(trophy, stats)}
+        ${svg}
       </g>
     `);
   });
   
   const rows = Math.ceil(TROPHIES.length / columns);
-  const width = columns * 210 + 10;
-  const height = rows * 290 + 10;
+  const width = columns * 310;
+  const height = rows * 180;
   
   return `
     <svg width="${width}" height="${height}" 
          xmlns="http://www.w3.org/2000/svg">
-      <rect width="${width}" height="${height}" fill="#000000"/>
+      <rect width="${width}" height="${height}" fill="${noBg ? 'transparent' : theme.background}"/>
       ${trophySVGs.join('\n')}
     </svg>
   `;
 }
 
 app.get('/', async (req, res) => {
-  const { username, columns = '3' } = req.query;
+  const { 
+    username, 
+    theme = 'default',
+    column = '6',
+    'no-frame': noFrame = 'false',
+    'no-bg': noBg = 'false'
+  } = req.query;
   
   if (!username) {
     return res.status(400).send('Username parameter required');
@@ -270,7 +280,13 @@ app.get('/', async (req, res) => {
   
   try {
     const stats = await fetchGitHubStats(username);
-    const svg = generateFullTrophyDisplay(stats, parseInt(columns));
+    const svg = generateFullDisplay(
+      stats, 
+      theme, 
+      parseInt(column),
+      noFrame === 'true',
+      noBg === 'true'
+    );
     
     res.setHeader('Content-Type', 'image/svg+xml');
     res.setHeader('Cache-Control', 'public, max-age=3600');
@@ -283,15 +299,15 @@ app.get('/', async (req, res) => {
 app.get('/health', (req, res) => {
   res.json({ 
     status: 'ok',
-    style: 'World Cup Trophy',
-    trophies: TROPHIES.map(t => t.category)
+    style: 'GitHub Profile Trophy Original',
+    themes: Object.keys(THEMES),
+    trophies: TROPHIES.map(t => t.title)
   });
 });
 
 app.listen(PORT, () => {
-  console.log(`🏆 World Cup Trophy System running on port ${PORT}`);
+  console.log(`🏆 GitHub Profile Trophy System running on port ${PORT}`);
 });
-
 
 // import express from 'express';
 // import axios from 'axios';
