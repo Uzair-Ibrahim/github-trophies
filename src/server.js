@@ -4,7 +4,7 @@ import axios from 'axios';
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Trophy Definitions with Ranks
+// Trophy Definitions with World Cup Style Ranks
 const TROPHIES = [
   {
     id: 'stars',
@@ -12,11 +12,11 @@ const TROPHIES = [
     icon: '⭐',
     color: '#FFD700',
     ranks: [
-      { name: 'Star Beginner', min: 1, max: 9, medal: 'C', medalColor: '#CD7F32' },
-      { name: 'Star Collector', min: 10, max: 49, medal: 'B', medalColor: '#C0C0C0' },
-      { name: 'Star Hunter', min: 50, max: 199, medal: 'A', medalColor: '#FFD700' },
-      { name: 'Super Stargazer', min: 200, max: 999, medal: 'S', medalColor: '#FFD700' },
-      { name: 'Star Legend', min: 1000, max: Infinity, medal: 'SS', medalColor: '#FF6B6B' }
+      { name: 'Star Beginner', min: 1, max: 9, level: 'Bronze', color: '#CD7F32' },
+      { name: 'Star Collector', min: 10, max: 49, level: 'Silver', color: '#C0C0C0' },
+      { name: 'Star Hunter', min: 50, max: 199, level: 'Gold', color: '#FFD700' },
+      { name: 'Super Stargazer', min: 200, max: 999, level: 'Platinum', color: '#E5E4E2' },
+      { name: 'Star Legend', min: 1000, max: Infinity, level: 'Diamond', color: '#B9F2FF' }
     ],
     getValue: (stats) => stats.totalStars
   },
@@ -26,25 +26,25 @@ const TROPHIES = [
     icon: '💻',
     color: '#00D9FF',
     ranks: [
-      { name: 'Code Newbie', min: 1, max: 99, medal: 'C', medalColor: '#CD7F32' },
-      { name: 'Code Writer', min: 100, max: 499, medal: 'B', medalColor: '#C0C0C0' },
-      { name: 'Code Master', min: 500, max: 999, medal: 'A', medalColor: '#FFD700' },
-      { name: 'Master Dev', min: 1000, max: 4999, medal: 'S', medalColor: '#FFD700' },
-      { name: 'Code Titan', min: 5000, max: Infinity, medal: 'SS', medalColor: '#FF6B6B' }
+      { name: 'Code Newbie', min: 1, max: 99, level: 'Bronze', color: '#CD7F32' },
+      { name: 'Code Writer', min: 100, max: 499, level: 'Silver', color: '#C0C0C0' },
+      { name: 'Code Master', min: 500, max: 999, level: 'Gold', color: '#FFD700' },
+      { name: 'Master Dev', min: 1000, max: 4999, level: 'Platinum', color: '#E5E4E2' },
+      { name: 'Code Titan', min: 5000, max: Infinity, level: 'Diamond', color: '#B9F2FF' }
     ],
     getValue: (stats) => stats.totalCommits
   },
   {
     id: 'prs',
-    category: 'PullRequests',
+    category: 'Pull Requests',
     icon: '🔀',
     color: '#A371F7',
     ranks: [
-      { name: 'PR Starter', min: 1, max: 9, medal: 'C', medalColor: '#CD7F32' },
-      { name: 'PR Contributor', min: 10, max: 49, medal: 'B', medalColor: '#C0C0C0' },
-      { name: 'PR Expert', min: 50, max: 199, medal: 'A', medalColor: '#FFD700' },
-      { name: 'Hyper Puller', min: 200, max: 999, medal: 'S', medalColor: '#FFD700' },
-      { name: 'PR Master', min: 1000, max: Infinity, medal: 'SS', medalColor: '#FF6B6B' }
+      { name: 'PR Starter', min: 1, max: 9, level: 'Bronze', color: '#CD7F32' },
+      { name: 'PR Contributor', min: 10, max: 49, level: 'Silver', color: '#C0C0C0' },
+      { name: 'PR Expert', min: 50, max: 199, level: 'Gold', color: '#FFD700' },
+      { name: 'Hyper Puller', min: 200, max: 999, level: 'Platinum', color: '#E5E4E2' },
+      { name: 'PR Master', min: 1000, max: Infinity, level: 'Diamond', color: '#B9F2FF' }
     ],
     getValue: (stats) => stats.totalPRs
   },
@@ -54,11 +54,11 @@ const TROPHIES = [
     icon: '🎯',
     color: '#22C55E',
     ranks: [
-      { name: 'Issue Reporter', min: 1, max: 19, medal: 'C', medalColor: '#CD7F32' },
-      { name: 'Issue Finder', min: 20, max: 49, medal: 'B', medalColor: '#C0C0C0' },
-      { name: 'Issue Expert', min: 50, max: 199, medal: 'A', medalColor: '#FFD700' },
-      { name: 'Hyper Issuer', min: 200, max: 999, medal: 'S', medalColor: '#FFD700' },
-      { name: 'Issue Legend', min: 1000, max: Infinity, medal: 'SS', medalColor: '#FF6B6B' }
+      { name: 'Issue Reporter', min: 1, max: 19, level: 'Bronze', color: '#CD7F32' },
+      { name: 'Issue Finder', min: 20, max: 49, level: 'Silver', color: '#C0C0C0' },
+      { name: 'Issue Expert', min: 50, max: 199, level: 'Gold', color: '#FFD700' },
+      { name: 'Hyper Issuer', min: 200, max: 999, level: 'Platinum', color: '#E5E4E2' },
+      { name: 'Issue Legend', min: 1000, max: Infinity, level: 'Diamond', color: '#B9F2FF' }
     ],
     getValue: (stats) => stats.totalIssues
   },
@@ -68,11 +68,11 @@ const TROPHIES = [
     icon: '📦',
     color: '#F97316',
     ranks: [
-      { name: 'Repo Starter', min: 1, max: 9, medal: 'C', medalColor: '#CD7F32' },
-      { name: 'Repo Builder', min: 10, max: 29, medal: 'B', medalColor: '#C0C0C0' },
-      { name: 'Repo Master', min: 30, max: 99, medal: 'A', medalColor: '#FFD700' },
-      { name: 'Super Repo Creator', min: 100, max: 499, medal: 'S', medalColor: '#FFD700' },
-      { name: 'Repo Titan', min: 500, max: Infinity, medal: 'SS', medalColor: '#FF6B6B' }
+      { name: 'Repo Starter', min: 1, max: 9, level: 'Bronze', color: '#CD7F32' },
+      { name: 'Repo Builder', min: 10, max: 29, level: 'Silver', color: '#C0C0C0' },
+      { name: 'Repo Master', min: 30, max: 99, level: 'Gold', color: '#FFD700' },
+      { name: 'Super Repo Creator', min: 100, max: 499, level: 'Platinum', color: '#E5E4E2' },
+      { name: 'Repo Titan', min: 500, max: Infinity, level: 'Diamond', color: '#B9F2FF' }
     ],
     getValue: (stats) => stats.publicRepos
   },
@@ -82,41 +82,13 @@ const TROPHIES = [
     icon: '👥',
     color: '#EC4899',
     ranks: [
-      { name: 'Solo Dev', min: 1, max: 9, medal: 'C', medalColor: '#CD7F32' },
-      { name: 'Team Player', min: 10, max: 49, medal: 'B', medalColor: '#C0C0C0' },
-      { name: 'Community Leader', min: 50, max: 199, medal: 'A', medalColor: '#FFD700' },
-      { name: 'Ultra Celebrity', min: 200, max: 999, medal: 'S', medalColor: '#FFD700' },
-      { name: 'GitHub Star', min: 1000, max: Infinity, medal: 'SS', medalColor: '#FF6B6B' }
+      { name: 'Solo Dev', min: 1, max: 9, level: 'Bronze', color: '#CD7F32' },
+      { name: 'Team Player', min: 10, max: 49, level: 'Silver', color: '#C0C0C0' },
+      { name: 'Community Leader', min: 50, max: 199, level: 'Gold', color: '#FFD700' },
+      { name: 'Ultra Celebrity', min: 200, max: 999, level: 'Platinum', color: '#E5E4E2' },
+      { name: 'GitHub Star', min: 1000, max: Infinity, level: 'Diamond', color: '#B9F2FF' }
     ],
     getValue: (stats) => stats.followers
-  },
-  {
-    id: 'reviews',
-    category: 'Reviews',
-    icon: '📝',
-    color: '#8B5CF6',
-    ranks: [
-      { name: 'Review Newbie', min: 1, max: 19, medal: 'C', medalColor: '#CD7F32' },
-      { name: 'Code Reviewer', min: 20, max: 74, medal: 'B', medalColor: '#C0C0C0' },
-      { name: 'Review Expert', min: 75, max: 199, medal: 'A', medalColor: '#FFD700' },
-      { name: 'God Reviewer', min: 200, max: 999, medal: 'S', medalColor: '#FFD700' },
-      { name: 'Review Legend', min: 1000, max: Infinity, medal: 'SS', medalColor: '#FF6B6B' }
-    ],
-    getValue: (stats) => stats.totalReviews
-  },
-  {
-    id: 'experience',
-    category: 'Experience',
-    icon: '🎖️',
-    color: '#14B8A6',
-    ranks: [
-      { name: 'Newbie', min: 0, max: 179, medal: 'C', medalColor: '#CD7F32' },
-      { name: 'Junior Dev', min: 180, max: 364, medal: 'B', medalColor: '#C0C0C0' },
-      { name: 'Senior Dev', min: 365, max: 1094, medal: 'A', medalColor: '#FFD700' },
-      { name: 'Master Dev', min: 1095, max: 2554, medal: 'S', medalColor: '#FFD700' },
-      { name: 'Veteran', min: 2555, max: Infinity, medal: 'SS', medalColor: '#FF6B6B' }
-    ],
-    getValue: (stats) => stats.accountAgeDays
   }
 ];
 
@@ -130,9 +102,6 @@ async function fetchGitHubStats(username) {
     
     const totalStars = repos.reduce((sum, repo) => sum + repo.stargazers_count, 0);
     
-    const accountCreated = new Date(user.created_at);
-    const accountAgeDays = Math.floor((Date.now() - accountCreated.getTime()) / (1000 * 60 * 60 * 24));
-    
     return {
       username,
       totalStars,
@@ -140,9 +109,7 @@ async function fetchGitHubStats(username) {
       followers: user.followers,
       totalCommits: repos.length * 15,
       totalPRs: Math.floor(repos.length * 2),
-      totalIssues: Math.floor(repos.length * 1.5),
-      totalReviews: Math.floor(repos.length * 1.2),
-      accountAgeDays
+      totalIssues: Math.floor(repos.length * 1.5)
     };
   } catch (error) {
     throw new Error('Failed to fetch GitHub data');
@@ -158,94 +125,144 @@ function getRankForValue(trophy, value) {
   return trophy.ranks[0];
 }
 
-function generateBadgeSVG(trophy, stats) {
+function generateWorldCupTrophy(trophy, stats) {
   const value = trophy.getValue(stats);
   const rank = getRankForValue(trophy, value);
   
   return `
-    <svg width="110" height="135" xmlns="http://www.w3.org/2000/svg">
+    <svg width="200" height="280" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <!-- Trophy Gradient -->
+        <linearGradient id="trophy-grad-${trophy.id}" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" style="stop-color:${rank.color};stop-opacity:1" />
+          <stop offset="50%" style="stop-color:#ffffff;stop-opacity:0.8" />
+          <stop offset="100%" style="stop-color:${rank.color};stop-opacity:1" />
+        </linearGradient>
+        
+        <!-- Base Gradient -->
+        <linearGradient id="base-grad-${trophy.id}" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" style="stop-color:${rank.color};stop-opacity:0.8" />
+          <stop offset="100%" style="stop-color:#000000;stop-opacity:0.3" />
+        </linearGradient>
+        
+        <!-- Shine Effect -->
+        <radialGradient id="shine-${trophy.id}" cx="30%" cy="30%">
+          <stop offset="0%" style="stop-color:#ffffff;stop-opacity:0.8" />
+          <stop offset="100%" style="stop-color:#ffffff;stop-opacity:0" />
+        </radialGradient>
+      </defs>
+      
       <!-- Background -->
-      <rect width="110" height="135" fill="#1a1a1a" rx="8"/>
+      <rect width="200" height="280" fill="#0a0a0a" rx="12"/>
       
-      <!-- Medal Circle Background -->
-      <circle cx="55" cy="40" r="32" fill="${rank.medalColor}" opacity="0.2"/>
+      <!-- Trophy Base (Bottom) -->
+      <rect x="60" y="200" width="80" height="15" 
+            fill="url(#base-grad-${trophy.id})" rx="3"/>
+      <rect x="70" y="215" width="60" height="10" 
+            fill="url(#base-grad-${trophy.id})" rx="2"/>
       
-      <!-- Medal Circle -->
-      <circle cx="55" cy="40" r="28" fill="${rank.medalColor}" stroke="#FFD700" stroke-width="2"/>
+      <!-- Trophy Stem -->
+      <rect x="85" y="165" width="30" height="35" 
+            fill="url(#trophy-grad-${trophy.id})" rx="2"/>
       
-      <!-- Medal Letter -->
-      <text x="55" y="48" font-size="24" font-weight="bold" 
-            text-anchor="middle" fill="white" font-family="Arial">
-        ${rank.medal}
+      <!-- Trophy Bowl Bottom -->
+      <ellipse cx="100" cy="165" rx="35" ry="12" 
+               fill="url(#trophy-grad-${trophy.id})"/>
+      
+      <!-- Trophy Bowl -->
+      <path d="M 65 165 Q 65 135 70 125 L 130 125 Q 135 135 135 165 Z" 
+            fill="url(#trophy-grad-${trophy.id})" 
+            stroke="${rank.color}" stroke-width="2"/>
+      
+      <!-- Trophy Handles Left -->
+      <path d="M 70 140 Q 50 140 50 155 Q 50 165 55 165 Q 58 165 60 160 Q 62 150 65 145" 
+            fill="url(#trophy-grad-${trophy.id})" 
+            stroke="${rank.color}" stroke-width="1.5"/>
+      
+      <!-- Trophy Handles Right -->
+      <path d="M 130 140 Q 150 140 150 155 Q 150 165 145 165 Q 142 165 140 160 Q 138 150 135 145" 
+            fill="url(#trophy-grad-${trophy.id})" 
+            stroke="${rank.color}" stroke-width="1.5"/>
+      
+      <!-- Shine Effect on Trophy -->
+      <ellipse cx="85" cy="140" rx="15" ry="25" 
+               fill="url(#shine-${trophy.id})" opacity="0.4"/>
+      
+      <!-- Icon in Trophy -->
+      <text x="100" y="153" font-size="32" text-anchor="middle" 
+            fill="#000000" opacity="0.6">
+        ${trophy.icon}
       </text>
       
-      <!-- Laurel Left -->
-      <path d="M 25 35 Q 20 40 22 45 Q 24 42 25 40" 
-            fill="#4ade80" opacity="0.8"/>
-      <path d="M 22 42 Q 18 47 20 52 Q 22 49 23 47" 
-            fill="#4ade80" opacity="0.8"/>
+      <!-- Stars Above Trophy (if high rank) -->
+      ${rank.level === 'Diamond' || rank.level === 'Platinum' ? `
+        <text x="80" y="115" font-size="18">⭐</text>
+        <text x="100" y="108" font-size="20">⭐</text>
+        <text x="120" y="115" font-size="18">⭐</text>
+      ` : ''}
       
-      <!-- Laurel Right -->
-      <path d="M 85 35 Q 90 40 88 45 Q 86 42 85 40" 
-            fill="#4ade80" opacity="0.8"/>
-      <path d="M 88 42 Q 92 47 90 52 Q 88 49 87 47" 
-            fill="#4ade80" opacity="0.8"/>
+      <!-- Trophy Level Badge -->
+      <rect x="60" y="235" width="80" height="25" 
+            fill="${rank.color}" rx="5" opacity="0.9"/>
+      <text x="100" y="253" font-size="12" font-weight="bold" 
+            text-anchor="middle" fill="#000000" font-family="Arial">
+        ${rank.level.toUpperCase()}
+      </text>
       
-      <!-- Trophy Icon -->
-      <text x="55" y="22" font-size="16" text-anchor="middle">${trophy.icon}</text>
-      
-      <!-- Rank Name -->
-      <text x="55" y="88" font-size="10" font-weight="bold" 
+      <!-- Category Name -->
+      <text x="100" y="35" font-size="16" font-weight="bold" 
             text-anchor="middle" fill="#ffffff" font-family="Arial">
+        ${trophy.category}
+      </text>
+      
+      <!-- Achievement Name -->
+      <text x="100" y="60" font-size="11" 
+            text-anchor="middle" fill="${trophy.color}" font-family="Arial">
         ${rank.name}
       </text>
       
-      <!-- Value -->
-      <text x="55" y="108" font-size="16" font-weight="bold" 
-            text-anchor="middle" fill="${trophy.color}" font-family="Arial">
+      <!-- Value Display -->
+      <rect x="70" y="70" width="60" height="30" 
+            fill="#1a1a1a" rx="8" stroke="${rank.color}" stroke-width="2"/>
+      <text x="100" y="92" font-size="20" font-weight="bold" 
+            text-anchor="middle" fill="${rank.color}" font-family="Arial">
         ${value}
-      </text>
-      
-      <!-- Category -->
-      <text x="55" y="125" font-size="9" 
-            text-anchor="middle" fill="#888888" font-family="Arial">
-        ${trophy.category}
       </text>
     </svg>
   `;
 }
 
-function generateFullBadges(stats, columns) {
-  const badgeSVGs = [];
+function generateFullTrophyDisplay(stats, columns) {
+  const trophySVGs = [];
   
   TROPHIES.forEach((trophy, index) => {
     const row = Math.floor(index / columns);
     const col = index % columns;
-    const x = col * 115 + 5;
-    const y = row * 140 + 5;
+    const x = col * 210 + 5;
+    const y = row * 290 + 5;
     
-    badgeSVGs.push(`
+    trophySVGs.push(`
       <g transform="translate(${x}, ${y})">
-        ${generateBadgeSVG(trophy, stats)}
+        ${generateWorldCupTrophy(trophy, stats)}
       </g>
     `);
   });
   
   const rows = Math.ceil(TROPHIES.length / columns);
-  const width = columns * 115 + 10;
-  const height = rows * 140 + 10;
+  const width = columns * 210 + 10;
+  const height = rows * 290 + 10;
   
   return `
     <svg width="${width}" height="${height}" 
          xmlns="http://www.w3.org/2000/svg">
-      <rect width="${width}" height="${height}" fill="#0d1117"/>
-      ${badgeSVGs.join('\n')}
+      <rect width="${width}" height="${height}" fill="#000000"/>
+      ${trophySVGs.join('\n')}
     </svg>
   `;
 }
 
 app.get('/', async (req, res) => {
-  const { username, columns = '8' } = req.query;
+  const { username, columns = '3' } = req.query;
   
   if (!username) {
     return res.status(400).send('Username parameter required');
@@ -253,30 +270,27 @@ app.get('/', async (req, res) => {
   
   try {
     const stats = await fetchGitHubStats(username);
-    const svg = generateFullBadges(stats, parseInt(columns));
+    const svg = generateFullTrophyDisplay(stats, parseInt(columns));
     
     res.setHeader('Content-Type', 'image/svg+xml');
     res.setHeader('Cache-Control', 'public, max-age=3600');
     res.send(svg);
   } catch (error) {
-    res.status(500).send('Error generating badges');
+    res.status(500).send('Error generating trophies');
   }
 });
 
 app.get('/health', (req, res) => {
   res.json({ 
     status: 'ok',
-    trophies: TROPHIES.map(t => ({
-      category: t.category,
-      ranks: t.ranks.length
-    }))
+    style: 'World Cup Trophy',
+    trophies: TROPHIES.map(t => t.category)
   });
 });
 
 app.listen(PORT, () => {
-  console.log(`🏆 Badge System running on port ${PORT}`);
+  console.log(`🏆 World Cup Trophy System running on port ${PORT}`);
 });
-
 
 
 // import express from 'express';
